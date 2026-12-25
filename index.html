@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="ar-EG" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>دليل الدوا المصري</title>
+<meta name="description" content="اكتب اسم الدوا المصري وهات المادة الفعالة وبدايله من نفس الجرعة. شغال أوفلاين.">
+<meta name="theme-color" content="#0f766e">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="top">
+  <div class="brand">
+    <img src="icon-192.png" alt="" width="34" height="34">
+    <div>
+      <h1>دليل الدوا المصري</h1>
+      <p class="sub">اكتب اسم الدوا اللي معاك، أو المادة الفعالة، وشوف بدايله</p>
+    </div>
+  </div>
+  <div class="searchwrap">
+    <input id="q" type="search" inputmode="search" autocomplete="off" spellcheck="false"
+           placeholder="مثلاً: بروفين، أو باراسيتامول" aria-label="ابحث باسم الدوا">
+    <button id="clear" class="clear" hidden aria-label="مسح">×</button>
+  </div>
+  <div id="chips" class="chips"></div>
+</header>
+
+<main id="main">
+  <section id="home">
+    <div id="hint" class="hint">
+      <p>الدليل فيه <b id="total"></b> دوا مسجل في مصر، بأسمائهم التجارية ومادتهم الفعالة.</p>
+      <p class="muted">كل حاجة شغالة على الموبايل من غير نت بعد أول فتحة.</p>
+    </div>
+    <ul id="results" class="results"></ul>
+    <p id="more" class="more" hidden></p>
+    <div id="empty" class="empty" hidden>
+      <p>مفيش نتيجة بالاسم ده.</p>
+      <p class="muted">جرّب اسم تاني، أو اكتب المادة الفعالة (مثلاً: باراسيتامول).</p>
+    </div>
+  </section>
+  <section id="detail" hidden></section>
+</main>
+
+<footer class="foot">
+  <p class="warn">⚠️ اسأل الصيدلي قبل ما تاخد أي حاجة. الدليل ده للاسترشاد بس، ومش بديل عن دكتور أو صيدلي.</p>
+  <p><a href="#" id="srcLink">المصادر وآخر تحديث</a> · <span id="upd"></span></p>
+</footer>
+
+<div id="srcModal" class="modal" hidden>
+  <div class="modalbox">
+    <h2>المصادر</h2>
+    <ul>
+      <li>البيانات الأساسية: <a href="https://github.com/karem505/egyptian-drug-database" rel="noopener" target="_blank">قاعدة بيانات الأدوية المصرية</a> — 25,070 دوا مسجل في السوق المصري، رخصة CC0، آخر تحديث يونيو 2026. الأسماء التجارية والمادة الفعالة والشكل والشركة والتصنيف جاية من القاعدة دي.</li>
+      <li>الأسماء العربية للمواد الفعالة مكتوبة يدويًا في الموقع، ومابتغيّرش المعلومة العلمية.</li>
+      <li>البدائل بتتحسب بس لما الدوا التاني يكون <b>نفس المادة الفعالة + نفس الشكل + نفس الجرعة</b>. لو الجرعة مختلفة، بنقولها بصراحة إنها مش بديل مباشر.</li>
+      <li>الموقع مابيعرضش أسعار، ومابيوصفش جرعات، ومابيدّيش نصيحة طبية.</li>
+    </ul>
+    <p class="muted">آخر تحديث للبيانات: <span id="upd2"></span></p>
+    <button id="closeModal" class="btn">تمام</button>
+  </div>
+</div>
+
+<script src="data.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
