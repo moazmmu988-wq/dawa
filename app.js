@@ -188,6 +188,7 @@ function altHtml(idx){
 
 function detail(idx){
   var d = D[idx], ia = ingAr(d[2].split('+')), html = '';
+  window.CURRENT_DRUG = d[1] || d[0];
   html += '<div class="detail-h"><button class="back" id="backBtn">→ رجوع</button></div>';
   html += '<div class="dcard"><h2>'+(d[1]||d[0])+'</h2><div class="en2">'+d[0]+'</div>'
     + '<ul class="kv">'
