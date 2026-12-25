@@ -1,5 +1,5 @@
-var CACHE = 'dawa-v2';
-var FILES = ['./','./index.html','./style.css?v=3','./app.js?v=3','./data.js','./manifest.webmanifest','./icon-192.png','./icon-512.png','./icon-maskable-512.png'];
+var CACHE = 'dawa-v3';
+var FILES = ['./','./index.html','./style.css?v=4','./app.js?v=4','./data.js','./manifest.webmanifest','./icon-192.png','./icon-512.png','./icon-maskable-512.png'];
 self.addEventListener('install', function(e){
   e.waitUntil(caches.open(CACHE).then(function(c){ return c.addAll(FILES); }).then(function(){ return self.skipWaiting(); }));
 });

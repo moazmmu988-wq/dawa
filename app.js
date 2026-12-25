@@ -141,7 +141,7 @@ function detail(idx){
   var same = [];
   if (d[4]) same = dedupe((groups[d[2]+'|'+d[3]+'|'+d[4]] || []).filter(function(x){ return x!==idx; }));
   if (same.length){
-    html += '<h3 class="sec">بدايل بنفس المادة والجرعة ('+same.length+')</h3>' + same.slice(0,15).map(altHtml).join('');
+    html += '<h3 class="sec">بدائل بنفس المادة والجرعة ('+same.length+')</h3>' + same.slice(0,15).map(altHtml).join('');
     if (same.length > 15) html += '<p class="muted">وفيه كمان '+(same.length-15)+' بديل بنفس الجرعة.</p>';
   } else {
     html += '<div class="none" style="margin-top:16px">مفيش في الدليل بديل مسجّل بنفس المادة <b>ونفس الجرعة</b> بالظبط. اسأل الصيدلي يطلعلك بديل مكافئ.</div>';
