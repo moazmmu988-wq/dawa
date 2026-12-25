@@ -1,0 +1,40 @@
+name: تحديث بيانات الدوا
+on:
+  schedule:
+    - cron: '0 3 * * 1'
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Fetch source and rebuild data.js
+        run: |
+          python scripts/build_data.py
+      - name: Commit if changed
+        run: |
+          git config user.name "dawa-refresh-bot"
+          git config user.email "actions@users.noreply.github.com"
+          if git diff --quiet -- data.js; then
+            echo "لا تغيير في البيانات — مفيش كوميت"
+          else
+            git add data.js
+            git commit -m "تحديث تلقائي لبيانات الأدوية $(date -u +%Y-%m-%d)"
+            git push
+          fi
+      - name: Summary
+        run: |
+          echo "### نتيجة التحديث" >> $GITHUB_STEP_SUMMARY
+          python - <<'PY' >> $GITHUB_STEP_SUMMARY
+          import json,re
+          s=open('data.js',encoding='utf-8').read()
+          m=re.match(r'window.DB=(\{.*\});$',s,re.S)
+          d=json.loads(m.group(1))
+          print('عدد الأدوية:',len(d['d']))
+          print('آخر تحديث في الملف:',d['u'])
+          PY

@@ -1,6 +1,7 @@
 (function(){
 'use strict';
 var DB = window.DB, D = DB.d, IM = DB.i, N = D.length;
+var SYM = window.SYM || [], mode = 'drug';
 var $ = function(id){ return document.getElementById(id); };
 
 function norm(s){
@@ -85,6 +86,7 @@ function search(raw){
   $('clear').hidden = !q;
   if (!q){ resEl.innerHTML=''; moreEl.hidden=true; emptyEl.hidden=true; hintEl.hidden=false; return; }
   hintEl.hidden = true;
+  if (mode === 'sym'){ symSearch(q); return; }
   var kq = key(q), eq = norm(q).toUpperCase(), nq = norm(q);
   var scored = [], ingMode = false;
   for (var i=0;i<N;i++){
@@ -162,16 +164,88 @@ function detail(idx){
 }
 function back(){ location.hash=''; }
 
+
+var symResults = [];
+function symSearch(q){
+  var kq = key(q), eq = norm(q).toUpperCase(), out = [];
+  for (var i=0;i<SYM.length;i++){
+    var kt = key(SYM[i].t), ka = norm(SYM[i].alias).toUpperCase();
+    var s = 0;
+    if (kt === kq) s = 120;
+    else if (kt.indexOf(kq) === 0) s = 100;
+    else if (ka.indexOf(eq) > -1) s = 80;
+    else if (kt.indexOf(kq) > -1) s = 60;
+    if (s) out.push([s, i]);
+  }
+  out.sort(function(a,b){ return b[0]-a[0] || a[1]-b[1]; });
+  symResults = out.map(function(x){ return x[1]; });
+  resEl.innerHTML = symResults.map(function(i){
+    var y = SYM[i];
+    return '<li class="card" data-s="'+i+'"><div class="nm">'+y.t+'</div>'
+      + '<div class="en">عرض · '+y.flags.length+' علامة خطر</div>'
+      + '<div class="row"><span class="tag ing">أسباب ومجموعات دوائية</span><span class="tag">علامات خطر</span></div></li>';
+  }).join('');
+  emptyEl.hidden = symResults.length > 0;
+  moreEl.hidden = true;
+  window.scrollTo(0,0);
+}
+function symDetail(i){
+  var y = SYM[i], h = '';
+  h += '<div class="detail-h"><button class="back" id="backBtn">→ رجوع</button></div>';
+  h += '<div class="dcard"><h2>'+y.t+'</h2><div class="en2">عرض — مش تشخيص</div></div>';
+  h += '<div class="flags"><h3>🚨 روح لدكتور أو مستشفى فورًا لو عندك أي واحدة من دي</h3><ul>'
+     + y.flags.map(function(f){ return '<li>'+f+'</li>'; }).join('') + '</ul></div>';
+  h += '<h3 class="sec">أشهر الأسباب</h3><div class="secbody"><p>'+y.causes+'</p></div>';
+  h += '<h3 class="sec">المجموعات الدوائية اللي بتُستخدم</h3><div class="secbody">'
+     + '<p class="muted" style="margin-top:0">ده مش وصفة. دي الفئات اللي الأطباء والصيادلة بيفكروا فيها للحالة، والمادة الفعالة اللي بتحتويها. اختيار الدوا والجرعة للصيدلي أو الدكتور.</p>'
+     + '<ul class="kv">' + y.groups.map(function(g){
+         return '<li><span>'+g[0]+'</span><span style="text-align:left">'+g[1]+
+           (g[2] ? ' <button class="chip goDrug" data-q="'+g[2]+'" type="button">شوف الأدوية</button>' : '') +
+           '</span></li>';
+       }).join('') + '</ul></div>';
+  h += '<h3 class="sec">مهم</h3><div class="secbody"><p>'+y.note+'</p></div>';
+  h += '<div class="warnbox">⚠️ اسأل الصيدلي أو الدكتور قبل ما تاخد أي حاجة. الصفحة دي للفهم مش للتشخيص ومش بتقولك خد دوا معين.</div>';
+  $('home').hidden = true; $('detail').hidden = false;
+  $('detail').innerHTML = h;
+  $('backBtn').addEventListener('click', function(){ location.hash = ''; });
+  Array.prototype.forEach.call(document.querySelectorAll('.goDrug'), function(b){
+    b.addEventListener('click', function(e){
+      e.stopPropagation();
+      setMode('drug');
+      $('q').value = b.getAttribute('data-q');
+      search($('q').value);
+    });
+  });
+  window.scrollTo(0,0);
+}
+function setMode(m){
+  mode = m;
+  $('mDrug').className = 'mode' + (m==='drug' ? ' on' : '');
+  $('mSym').className = 'mode' + (m==='sym' ? ' on' : '');
+  $('q').placeholder = (m==='sym') ? 'مثلاً: صداع، ألم في المعدة، كحة' : 'مثلاً: بروفين، أو باراسيتامول';
+  qEl.value = ''; search('');
+  if (m==='sym'){
+    chipsEl.innerHTML = '';
+    ['صداع','ألم في المعدة','سخونية','كحة','إسهال','حرقان في المعدة','دوخة','التهاب الحلق','حساسية جلدية','أرق'].forEach(function(c){
+      var b = document.createElement('button'); b.className='chip'; b.type='button'; b.textContent=c;
+      b.addEventListener('click', function(){ qEl.value=c; search(c); });
+      chipsEl.appendChild(b);
+    });
+  }
+}
+
 function route(){
-  var m = /^#d\/(\d+)$/.exec(location.hash);
-  if (m){ detail(parseInt(m[1],10)); }
+  var m = /^#d\/(\d+)$/.exec(location.hash), ms = /^#s\/(\d+)$/.exec(location.hash);
+  if (ms){ symDetail(parseInt(ms[1],10)); }
+  else if (m){ detail(parseInt(m[1],10)); }
   else { $('detail').hidden = true; $('home').hidden = false; window.scrollTo(0,0); }
 }
 window.addEventListener('hashchange', route);
 
 resEl.addEventListener('click', function(e){
   var li = e.target.closest('.card'); if (!li) return;
-  location.hash = 'd/' + li.getAttribute('data-i');
+  if (li.getAttribute('data-s')) location.hash = 's/' + li.getAttribute('data-s');
+  else location.hash = 'd/' + li.getAttribute('data-i');
 });
 var t=null;
 qEl.addEventListener('input', function(){ clearTimeout(t); t=setTimeout(function(){ search(qEl.value); }, 60); });
@@ -180,6 +254,8 @@ $('srcLink').addEventListener('click', function(e){ e.preventDefault(); $('srcMo
 $('closeModal').addEventListener('click', function(){ $('srcModal').hidden=true; });
 $('srcModal').addEventListener('click', function(e){ if(e.target===$('srcModal')) $('srcModal').hidden=true; });
 
+$('mDrug').addEventListener('click', function(){ setMode('drug'); });
+$('mSym').addEventListener('click', function(){ setMode('sym'); });
 if ('serviceWorker' in navigator){
   window.addEventListener('load', function(){ navigator.serviceWorker.register('sw.js').catch(function(){}); });
 }

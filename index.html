@@ -9,7 +9,7 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
-<link rel="stylesheet" href="style.css?v=5">
+<link rel="stylesheet" href="style.css?v=6">
 </head>
 <body>
 <header class="top">
@@ -25,6 +25,7 @@
            placeholder="مثلاً: بروفين، أو باراسيتامول" aria-label="ابحث باسم الدوا">
     <button id="clear" class="clear" hidden aria-label="مسح">×</button>
   </div>
+  <div class="modes"><button id="mDrug" class="mode on" type="button">بحث بالدوا</button><button id="mSym" class="mode" type="button">بحث بالعرض</button></div>
   <div id="chips" class="chips"></div>
 </header>
 
@@ -64,6 +65,7 @@
 </div>
 
 <script src="data.js"></script>
-<script src="app.js?v=5"></script>
+<script src="sym.js"></script>
+<script src="app.js?v=6"></script>
 </body>
 </html>
