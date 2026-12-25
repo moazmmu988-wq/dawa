@@ -20,6 +20,12 @@ function ingAr(ings){
   for (var i=0;i<ings.length;i++){ out.push(IM[ings[i]] || ings[i]); }
   return out;
 }
+/* المواد اللي لسه مالهاش اسم عربي موثّق — بنوريها بالإنجليزي وبنقول كده صريح */
+function ingMissing(ings){
+  var miss=[];
+  for (var i=0;i<ings.length;i++){ if(!IM[ings[i]]) miss.push(ings[i]); }
+  return miss;
+}
 function baseName(en){
   return en.replace(/\s+\d+(?:\.\d+)?\s*(?:MG|GM|G|MCG|IU|ML|%)\b.*$/i,'')
            .replace(/\s+\d+\s*(?:F\.C\.?\s*)?(?:TABS?|TABLETS?|CAPS?|CAPSULES?|SACHETS?|SUPP|VIALS?|AMPS?)\b.*$/i,'')
@@ -110,6 +116,7 @@ function cardHtml(idx){
     + '<div class="nm">'+(d[1] || d[0])+'</div>'
     + '<div class="en">'+d[0]+'</div>'
     + '<div class="row"><span class="tag ing">'+ia.join(' + ')+'</span>'
+    + (ingMissing(d[2].split('+')).length ? '<span class="tag en">بالإنجليزي</span>' : '')
     + (d[3] && d[3] !== '—' ? '<span class="tag">'+d[3]+'</span>' : '')
     + (d[4] ? '<span class="tag">'+d[4]+'</span>' : '')
     + '</div></li>';

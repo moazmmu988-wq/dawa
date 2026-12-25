@@ -229,3 +229,6 @@ h3.sec{font-family:var(--sans);font-size:.78rem;letter-spacing:.06em;color:var(-
 .nb-found{margin-top:8px;font-family:inherit;font-size:.8rem;padding:5px 10px;border:1px solid var(--rule-strong);background:#fff;color:var(--accent);border-radius:3px;cursor:pointer}
 .nb-found-note{margin-top:8px;font-size:.8rem;line-height:1.8;color:var(--ink-2);background:var(--accent-soft);border:1px solid #c9d6e3;padding:8px 10px}
 .nb-warn{margin-top:14px;background:var(--danger-bg);border:1px solid var(--danger-line);color:#7a0f0f;font-size:.86rem;font-weight:700;padding:10px 12px;line-height:1.85}
+
+/* ---------- علامة «بالإنجليزي» للمواد اللي مالهاش اسم عربي موثّق ---------- */
+.tag.en{background:#fffaf0;border-color:#e0cf9a;color:#7a5b00;font-size:.72rem}

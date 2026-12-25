@@ -1,5 +1,5 @@
-var CACHE = 'doc-v21';
-var FILES = ['./','./index.html','./style.css?v=14','./app.js?v=9','./sym.js','./data.js?v=2','./seal-512.png','./welcome.js','./nearby.js','./manifest.webmanifest','./icon-192.png','./apple-touch-icon-180.png','./favicon.png','./icon-512.png','./icon-maskable-512.png'];
+var CACHE = 'doc-v22';
+var FILES = ['./','./index.html','./style.css?v=15','./app.js?v=9','./sym.js','./data.js?v=2','./seal-512.png','./welcome.js','./nearby.js','./manifest.webmanifest','./icon-192.png','./apple-touch-icon-180.png','./favicon.png','./icon-512.png','./icon-maskable-512.png'];
 self.addEventListener('install', function(e){
   e.waitUntil(caches.open(CACHE).then(function(c){ return c.addAll(FILES); }).then(function(){ return self.skipWaiting(); }));
 });
