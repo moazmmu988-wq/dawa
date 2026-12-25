@@ -11,7 +11,7 @@ function norm(s){
     .replace(/\s+/g,' ').trim();
 }
 function key(s){
-  return norm(s).replace(/[اويهء]/g,'').replace(/ /g,'');
+  return norm(s).replace(/[اي]/g,'').replace(/ /g,'');
 }
 function ingAr(ings){
   var out=[];
