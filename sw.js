@@ -10,7 +10,7 @@ self.addEventListener('activate', function(e){
 });
 self.addEventListener('fetch', function(e){
   if (e.request.method !== 'GET') return;
-  e.respondWith(caches.match(e.request, {ignoreSearch:true}).then(function(r){
+  e.respondWith(caches.match(e.request).then(function(r){
     return r || fetch(e.request).then(function(res){
       var copy = res.clone();
       caches.open(CACHE).then(function(c){ c.put(e.request, copy); }).catch(function(){});
