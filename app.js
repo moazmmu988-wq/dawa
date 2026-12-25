@@ -14,6 +14,7 @@ function norm(s){
 function key(s){
   return norm(s).replace(/[اي]/g,'').replace(/ /g,'');
 }
+function ks0(i){ var a=kIngA[i]; return a && a.length ? a[0] : ''; }
 function ingAr(ings){
   var out=[];
   for (var i=0;i<ings.length;i++){ out.push(IM[ings[i]] || ings[i]); }
@@ -24,6 +25,40 @@ function baseName(en){
            .replace(/\s+\d+\s*(?:F\.C\.?\s*)?(?:TABS?|TABLETS?|CAPS?|CAPSULES?|SACHETS?|SUPP|VIALS?|AMPS?)\b.*$/i,'')
            .replace(/\s*\((?:N\/A|CANCELLED)\)\s*$/i,'')
            .replace(/\s+/g,' ').trim();
+}
+
+
+/* ---- مسافة تعديل محدودة (Damerau) — للبحث المتسامح ---- */
+function dl(a,b,max){
+  var la=a.length, lb=b.length;
+  if (Math.abs(la-lb) > max) return max+1;
+  var prev2=null, prev=new Array(lb+1), cur=new Array(lb+1), i, j;
+  for (j=0;j<=lb;j++) prev[j]=j;
+  for (i=1;i<=la;i++){
+    cur[0]=i;
+    var best=cur[0];
+    for (j=1;j<=lb;j++){
+      var cost = a.charAt(i-1)===b.charAt(j-1) ? 0 : 1;
+      var v = Math.min(prev[j]+1, cur[j-1]+1, prev[j-1]+cost);
+      if (i>1 && j>1 && a.charAt(i-1)===b.charAt(j-2) && a.charAt(i-2)===b.charAt(j-1)){
+        var t = prev2[j-2]+1; if (t<v) v=t;
+      }
+      cur[j]=v;
+      if (v<best) best=v;
+    }
+    if (best>max) return max+1;
+    prev2=prev; prev=cur; cur=new Array(lb+1);
+  }
+  return prev[lb];
+}
+function suggest(qk, n){
+  var out=[], seen=Object.create(null);
+  for (var i=0;i<N;i++){
+    var d1 = dl(qk, kAr[i], 2);
+    if (d1<=2 && !seen[i]){ seen[i]=1; out.push([d1, i]); }
+  }
+  out.sort(function(a,b){ return a[0]-b[0]; });
+  return out.slice(0,n).map(function(x){ return x[1]; });
 }
 
 /* ---- search index ---- */
@@ -106,7 +141,22 @@ function search(raw){
       else if (pre) s = 70;
       else if (nq.length >= 4 && norm(D[i][6]).indexOf(nq) > -1) s = 20;
     }
+    if (!s && kq.length >= 3){
+      var dq = dl(kq, kAr[i], 2);
+      if (dq <= 2) s = 62 - dq*8;
+      else if (ks0(i) && dl(kq, ks0(i), 1) <= 1) s = 55;
+    }
     if (s) scored.push([s, D[i][7], i]);
+  }
+  if (!scored.length && kq.length >= 3){
+    var sg = suggest(kq, 3);
+    if (sg.length){
+      resEl.innerHTML = '<li class="sugg"><div class="stitle">قصدك كذا؟</div><div class="srow">'
+        + sg.map(function(ix){ return '<button class="chip" type="button" data-sg="'+ix+'">'+(D[ix][1]||D[ix][0])+'</button>'; }).join('')
+        + '</div></li>';
+      emptyEl.hidden = true; moreEl.hidden = true;
+      return;
+    }
   }
   scored.sort(function(a,b){ return b[0]-a[0] || a[1]-b[1] || a[2]-b[2]; });
   lastResults = scored.map(function(x){ return x[2]; });
@@ -243,6 +293,8 @@ function route(){
 window.addEventListener('hashchange', route);
 
 resEl.addEventListener('click', function(e){
+  var sg = e.target.closest('[data-sg]');
+  if (sg){ var ix = +sg.getAttribute('data-sg'); qEl.value = (D[ix][1]||D[ix][0]); search(qEl.value); return; }
   var li = e.target.closest('.card'); if (!li) return;
   if (li.getAttribute('data-s')) location.hash = 's/' + li.getAttribute('data-s');
   else location.hash = 'd/' + li.getAttribute('data-i');
