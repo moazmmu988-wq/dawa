@@ -141,12 +141,20 @@ function search(raw){
       else if (pre) s = 70;
       else if (nq.length >= 4 && norm(D[i][6]).indexOf(nq) > -1) s = 20;
     }
-    if (!s && kq.length >= 3){
-      var dq = dl(kq, kAr[i], 2);
-      if (dq <= 2) s = 62 - dq*8;
-      else if (ks0(i) && dl(kq, ks0(i), 1) <= 1) s = 55;
-    }
     if (s) scored.push([s, D[i][7], i]);
+  }
+  if (scored.length < 3 && kq.length >= 3){
+    var c0 = kq.charAt(0), L0 = kq.length, fuzzy = [];
+    for (var z=0; z<N; z++){
+      var kz = kAr[z];
+      if (!kz) continue;
+      if (Math.abs(kz.length - L0) > 2) continue;
+      if (kz.charAt(0) !== c0 && kz.charAt(kz.length-1) !== kq.charAt(L0-1)) continue;
+      var dz = dl(kq, kz, 2);
+      if (dz <= 2) fuzzy.push([62 - dz*8, D[z][7], z]);
+    }
+    fuzzy.sort(function(a,b){ return b[0]-a[0] || a[1]-b[1] || a[2]-b[2]; });
+    for (var f=0; f<fuzzy.length; f++) scored.push(fuzzy[f]);
   }
   if (!scored.length && kq.length >= 3){
     var sg = suggest(kq, 3);
