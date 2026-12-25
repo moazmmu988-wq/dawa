@@ -1,6 +1,11 @@
 import json,re,sys,os,urllib.request
 sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)))
-from ing_map import ING
+from ing_map import ING as _MANUAL
+try:
+    from ing_map_wd import WD as _WD
+except Exception:
+    _WD={}
+ING=dict(_WD); ING.update(_MANUAL)
 SRC_URL=os.environ.get('DRUG_SOURCE','https://raw.githubusercontent.com/karem505/egyptian-drug-database/main/data/egyptian-drugs.json')
 raw=json.load(open('drugs_raw.json',encoding='utf-8')) if os.path.exists('drugs_raw.json') else json.load(urllib.request.urlopen(SRC_URL,timeout=120))
 ALIAS={"VIT C":"VITAMIN C","VIT E":"VITAMIN E","B6":"VITAMIN B6","B2":"VITAMIN B2","C":"VITAMIN C",
